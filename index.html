@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BrooklynKitoblar — Buyurtma</title>
+<style>
+:root{
+  --accent:#c79a2f;
+  --bg:#0b0b0b;
+  --card:#0f0f10;
+  --muted:#bfbdb9;
+}
+body{
+  margin:0;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  background-color:var(--bg);
+  color:#fff;
+}
+header{
+  padding:18px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(199,154,47,0.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 80%, rgba(199,154,47,0.05) 0 2px, transparent 3px),
+    linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.logo{
+  width:56px;height:56px;border-radius:10px;
+  background:linear-gradient(180deg,#111,#0b0b0b);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.6), inset 0 -2px 0 rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.03);
+}
+.logo svg{width:40px;height:40px;}
+h1{font-size:18px;margin:0}
+p.lead{margin:0;color:var(--muted);font-size:13px}
+
+main{display:flex;gap:18px;padding:18px;flex-wrap:wrap;}
+.catalog{flex:1 1 480px;min-width:320px}
+.cart{width:360px;max-width:100%;background:linear-gradient(180deg,#0d0d0d,#0b0b0b);padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.card{display:flex;gap:12px;padding:12px;border-radius:8px;margin-bottom:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+.thumb{width:64px;height:84px;background:#111;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.meta{flex:1}
+.meta h3{margin:0;font-size:15px}
+.meta p{margin:6px 0 0 0;color:var(--muted);font-size:13px}
+.price{font-weight:600;color:var(--accent)}
+button{background:var(--accent);border:none;color:#000;padding:8px 10px;border-radius:8px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+.cart .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.total{font-size:18px;font-weight:700;color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:880px){
+  main{flex-direction:column}
+  .cart{order:-1}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo" aria-hidden>
+    <svg viewBox="0 0 64 64" fill="none">
+      <rect x="6" y="10" width="52" height="44" rx="6" fill="#0b0b0b" stroke="#c79a2f" stroke-width="1"/>
+      <path d="M12 18c8 0 12-3 20-3s12 3 20 3" stroke="#c79a2f" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M16 28c6-4 10-4 16 0 6-4 10-4 16 0" stroke="#c79a2f" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div>
+    <h1>BrooklynKitoblar</h1>
+    <p class="lead">O‘zbekiston → AQSh • Yetkazish: 10–12 kun</p>
+  </div>
+</header>
+
+<main>
+  <section class="catalog" id="catalog"></section>
+
+  <aside class="cart" id="cart">
+    <h3>🛒 Savatcha</h3>
+    <div id="cart-items" style="margin-top:10px"></div>
+
+    <div style="margin-top:10px">
+      <div class="line"><div class="small">Yetkazish</div><div id="shipping" class="small">$0</div></div>
+      <div class="line"><div class="small">Kitoblar jami</div><div id="subtotal" class="small">$0</div></div>
+      <div style="padding-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div class="total">Jami: <span id="grand">$0</span></div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="checkout">Buyurtma tasdiqlash</button>
+        <button id="clear" class="ghost" style="margin-left:8px">Tozalash</button>
+      </div>
+      <p class="note">To‘lov: <strong>Zelle</strong> orqali. To‘lovni amalga oshirgandan so‘ng botga skrinshot yuboring.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal / Checkout view -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center">
+  <div style="background:var(--card);padding:18px;border-radius:10px;max-width:520px;width:92%;color:#fff">
+    <h3>Buyurtma ma'lumotlari</h3>
+    <div id="order-summary" style="margin-top:12px;font-size:14px;color:var(--muted)"></div>
+
+    <div style="margin-top:14px;padding:12px;border-radius:8px;border:1px dashed rgba(255,255,255,0.04)">
+      <p style="margin:0 0 8px 0"><strong>To‘lov — Zelle</strong></p>
+      <p class="small">Iltimos, quyidagi manzilga Zelle orqali to‘lov yuboring. To‘lovni amalga oshirgandan so‘ng, Telegram botga <strong>screenshot</strong> yuboring.</p>
+      <p style="margin:8px 0;padding:10px;background:rgba(255,255,255,0.02);border-radius:6px"><strong id="zelle-address">wownowyou@gmail.com</strong></p>
+      <p class="small">Eslatma: buyurtma Zelle to‘lovingiz tasdiqlangach jo‘natiladi.</p>
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button id="confirm-order">Buyurtmani saqlash</button>
+      <button id="close-modal" class="ghost">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  BrooklynKitoblar — O‘zbekiston kitoblari • Yetkazish: 10–12 kun • Savol uchun: @BrooklynKitoblarSupport
+</footer>
+
+<script>
+/* Katalog ma'lumotlari */
+const CATALOG = [
+  {"id":"bk001","title":"Qur'on (O'zbekcha, katta shrift)","price":19.99,"weight_g":600,"desc":"To‘liq Qurʼon, tarjima va izohlar."},
+  {"id":"bk002","title":"Riyozus-Solihin","price":14.99,"weight_g":420,"desc":"Imom Nawaviy hadis to‘plami."},
+  {"id":"bk003","title":"40 Hadis","price":9.99,"weight_g":220,"desc":"Imom an-Nawaviy. Oson tarjima."},
+  {"id":"bk004","title":"Zikr va Duolar","price":8.99,"weight_g":180,"desc":"Kundalik zikrlar va duolar."},
+  {"id":"bk005","title":"Hayoti va Sunnati","price":11.99,"weight_g":320,"desc":"Nabiy siyrati."},
+  {"id":"bk006","title":"Aqida asoslari","price":12.99,"weight_g":350,"desc":"Islom asosiy e'tiqodlari."},
+  {"id":"bk007","title":"Fiqh asoslari","price":13.50,"weight_g":350,"desc":"Fuqaholar asosiy hukmlari."},
+  {"id":"bk008","title":"Tarbiyaviy hikoyalar","price":10.99,"weight_g":280,"desc":"Islomiy tarbiya mavzularida."},
+  {"id":"bk009","title":"Iymon va Amallar","price":7.99,"weight_g":200,"desc":"Iymon va farz amallar haqida."},
+  {"id":"bk010","title":"Bolalar uchun diniy hikoyalar","price":9.50,"weight_g":260,"desc":"Oson tilda diniy hikoyalar."}
+];
+
+let cart = {};
+const ZELLE_ADDRESS = "wownowyou@gmail.com";
+document.getElementById('zelle-address').innerText = ZELLE_ADDRESS;
+
+/* Render katalog */
+const catalogEl = document.getElementById('catalog');
+CATALOG.forEach(book=>{
+  const el = document.createElement('div');
+  el.className='card';
+  el.innerHTML = `
+    <div class="thumb">KITOB</div>
+    <div class="meta">
+      <h3>${book.title}</h3>
+      <p class="small">${book.desc}</p>
+      <p class="small">Og'irlik: ${book.weight_g} g • Narx: <span class="price">$${book.price.toFixed(2)}</span></p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;justify-content:center">
+      <button data-id="${book.id}" class="add">➕ Savatchaga</button>
+    </div>
+  `;
+  catalogEl.appendChild(el);
+});
+
+/* Add to cart */
+catalogEl.addEventListener('click', e=>{
+  if(e.target.classList.contains('add')){
+    const id = e.target.dataset.id;
+    cart[id] = (cart[id]||0)+1;
+    renderCart();
+  }
+});
+
+function renderCart(){
+  const itemsEl = document.getElementById('cart-items');
+  itemsEl.innerHTML='';
+  let subtotal = 0;
+  let totalWeight = 0;
+  Object.keys(cart).forEach(id=>{
+    const qty = cart[id];
+    const book = CATALOG.find(b=>b.id===id);
+    subtotal += book.price * qty;
+    totalWeight += book.weight_g * qty;
+    const row = document.createElement('div');
+    row.className='line';
+    row.innerHTML = `<div style="width:65%">${book.title} × ${qty}</div><div style="width:35%;text-align:right">$${(book.price*qty).toFixed(2)}</div>`;
+    itemsEl.appendChild(row);
+  });
+  const shipping = Math.ceil(totalWeight/1000) * 12;
+  document.getElementById('shipping').innerText = `$${shipping.toFixed(2)}`;
+  document.getElementById('subtotal').innerText = `$${subtotal.toFixed(2)}`;
+  document.getElementById('grand').innerText = `$${(subtotal+shipping).toFixed(2)}`;
+}
+
+document.getElementById('clear').addEventListener('click', ()=>{
+  cart = {}; renderCart();
+});
+
+document.getElementById('checkout').addEventListener('click', ()=>{
+  if(Object.keys(cart).length===0){ alert('Savatcha bo‘sh'); return; }
+  showModal();
+});
+
+function showModal(){
+  const summary = [];
+  let subtotal = 0, totalWeight=0;
+  Object.keys(cart).forEach(id=>{
+    const qty = cart[id]; const book = CATALOG.find(b=>b.id===id);
+    summary.push(`${book.title} × ${qty} — $${(book.price*qty).toFixed(2)}`);
+    subtotal += book.price*qty; totalWeight += book.weight_g*qty;
+  });
+  const shipping = Math.ceil(totalWeight/1000) * 12;
+  const grand = subtotal + shipping;
+  document.getElementById('order-summary').innerText = summary.join('\n') + `\n\nKitoblar jami: $${subtotal.toFixed(2)}\nYetkazish: $${shipping.toFixed(2)}\n\nJami: $${grand.toFixed(2)}\n\nIltimos, to‘lovni Zelle orqali yuboring va skrinshotni botga yuboring.`;
+  document.getElementById('modal').style.display='flex';
+}
+
+document.getElementById('confirm-order').addEventListener('click', ()=>{
+  const order = {
+    id: 'BK' + Date.now(),
+    items: Object.keys(cart).map(id=>({id,id_qty: cart[id], ...CATALOG.find(b=>b.id===id)})),
+    zelle: ZELLE_ADDRESS,
+    created_at: new Date().toISOString()
+  };
+  if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData){
+    window.Telegram.WebApp.sendData(JSON.stringify({type:'new_order', order}));
+    alert('Buyurtma botga yuborildi. Iltimos Zelle orqali to‘lovni amalga oshiring va skrinshotni botga yuboring.');
+  } else {
+    const text = 'Buyurtma JSON (bot orqali yuborilsin):\n' + JSON.stringify(order,null,2);
+    prompt('Bot adminiga paste qiling:', text);
+  }
+  cart={}; renderCart(); document.getElementById('modal').style.display='none';
+});
+
+document.getElementById('close-modal').addEventListener('click', ()=>{ document.getElementById('modal').style.display='none'; });
+
+renderCart();
+</script>
+</body>
+</html>
